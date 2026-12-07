@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { supabase } from '../lib/supabase.js'
 import { uploadPhoto } from '../lib/photos.js'
-import { PROVINCES, fmtDate, parseTime } from '../lib/provinces.js'
+import { PROVINCES, fmtDate, parseTime, formatTimeInput } from '../lib/provinces.js'
 import { qualifyingRaces } from '../pages/Races.jsx'
 import FileField from './FileField.jsx'
 
@@ -84,7 +84,7 @@ export default function ResultForm({ passport, session, province: fixedProvince,
     if (date < issued) return setError('Only races run after your passport was issued count.')
     if (date > today) return setError('That race date is in the future.')
     if (!distanceM || distanceM < 21097) return setError('Enter the race distance (ultras must be longer than 42.2 km).')
-    if (!secs) return setError('Enter your finish time as h:mm:ss, for example 1:52:07.')
+    if (!secs) return setError('Enter your finish time, for example 1:52:07 (type 15207).')
     if (!proofUrl.trim() && !file) return setError('Add a link to the official results, or upload your finisher certificate.')
     if (proofUrl.trim() && !/^https?:\/\//i.test(proofUrl.trim())) return setError('The results link should start with https://')
 
@@ -192,7 +192,8 @@ export default function ResultForm({ passport, session, province: fixedProvince,
       {ev && evDistances.length > 0 && <div className="hint">Listed distances: {evDistances.map((m) => `${(m / 1000).toFixed(1)} km`).join(', ')}</div>}
 
       <label htmlFor="ft">Official finish time</label>
-      <input id="ft" type="text" inputMode="numeric" placeholder="h:mm:ss" value={time} onChange={(e) => setTime(e.target.value)} />
+      <input id="ft" type="text" inputMode="numeric" autoComplete="off" placeholder="h:mm:ss" value={time} onChange={(e) => setTime(formatTimeInput(e.target.value))} />
+      <div className="hint">Just type the numbers, the colons go in by themselves: 15207 becomes 1:52:07.</div>
 
       <label htmlFor="pu">Link to the official results</label>
       <input id="pu" type="url" placeholder="https://" value={proofUrl} onChange={(e) => setProofUrl(e.target.value)} />

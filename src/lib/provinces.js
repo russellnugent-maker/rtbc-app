@@ -25,10 +25,21 @@ export const fmtTime = (secs) => {
   return `${h}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`
 }
 
+// Finish-time box: phone number pads have no ":" key, so the runner types digits only and the
+// colons go in by themselves, from the right: 15207 -> 1:52:07, 5930 -> 59:30. Up to 6 digits.
+export const formatTimeInput = (raw) => {
+  const d = String(raw).replace(/\D/g, '').replace(/^0+(?=\d{5})/, '').slice(0, 6)
+  if (d.length <= 2) return d
+  if (d.length <= 4) return `${d.slice(0, -2)}:${d.slice(-2)}`
+  return `${d.slice(0, -4)}:${d.slice(-4, -2)}:${d.slice(-2)}`
+}
+
+/** h:mm:ss (or m:ss for a sub-hour time) to seconds, or null if it isn't a valid time. */
 export const parseTime = (str) => {
-  const p = String(str).trim().split(':').map(Number)
-  if (p.length !== 3 || p.some((x) => !Number.isFinite(x) || x < 0) || p[1] > 59 || p[2] > 59) return null
-  return p[0] * 3600 + p[1] * 60 + p[2]
+  const p = String(str).trim().split(':').map((x) => (x === '' ? NaN : Number(x)))
+  if (p.length === 2) p.unshift(0)
+  if (p.length !== 3 || p.some((x) => !Number.isInteger(x) || x < 0) || p[1] > 59 || p[2] > 59) return null
+  return p[0] * 3600 + p[1] * 60 + p[2] || null
 }
 
 // Referral (?ref=runningcalendar) is remembered until the runner enters.

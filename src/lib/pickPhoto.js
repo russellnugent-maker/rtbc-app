@@ -4,7 +4,9 @@
 // camera OR the file picker, never a choice of both (BridgeWebChromeClient.onShowFileChooser:
 // `capture` set → camera only; otherwise → the system picker, no camera). The Camera plugin's
 // Prompt source asks "Take a photo / Choose from your photos" on both Android and iOS.
-// iOS needs NSCameraUsageDescription and NSPhotoLibraryUsageDescription (ios/App/App/Info.plist).
+// iOS needs NSCameraUsageDescription, NSPhotoLibraryUsageDescription AND NSPhotoLibraryAddUsageDescription
+// (ios/App/App/Info.plist). The plugin's getPhoto refuses to run if any of the three is missing, even with
+// saveToGallery: false (@capacitor/camera CameraPropertyListKeys). Without the third, every tap failed at once.
 //
 // Only called on native (callers gate on NATIVE). The plugin is imported dynamically, so the web
 // bundle never loads it.
@@ -33,6 +35,7 @@ export async function takeOrChoosePhoto(header = 'Add a photo') {
     })
   } catch (e) {
     if (isCancelled(e)) return null
+    console.error('Camera.getPhoto failed:', e?.message || e)
     throw new Error('Could not open the camera or your photos. Check the app’s permissions in Settings.')
   }
   const blob = await (await fetch(photo.webPath)).blob()

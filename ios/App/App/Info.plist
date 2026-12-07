@@ -28,6 +28,8 @@
 	<true/>
 	<key>NSCameraUsageDescription</key>
 	<string>Running Passport uses the camera so you can photograph your finisher certificate as proof of your result, and take your passport and medal photos.</string>
+	<key>NSPhotoLibraryAddUsageDescription</key>
+	<string>Running Passport only reads your photos to upload proof of your result. It never saves photos to your library.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
 	<string>Running Passport opens your photos so you can choose your finisher certificate, passport photo or medal photo to upload.</string>
 	<key>UILaunchStoryboardName</key>

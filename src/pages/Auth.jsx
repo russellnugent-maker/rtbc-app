@@ -5,6 +5,7 @@ import { authRedirectUrl, WEB_ORIGIN, WEB_HOST, webAppUrl } from '../lib/routes.
 import { friendlyAuthError, isNoAccountForOtp, noAccountMessage, normaliseCode } from '../lib/authErrors.js'
 import { landingLinkError } from '../lib/authLanding.js'
 import { OTP_LENGTH, codeLabel, JUNK_HINT } from '../lib/authConfig.js'
+import EnterLink from '../components/EnterLink.jsx'
 
 // Sign-in (build spec §2, Login). Web: create account, password, magic link, reset. App: password
 // or an emailed code (OTP_LENGTH digits, src/lib/authConfig.js), and reset; no account creation (the app never creates accounts).
@@ -93,6 +94,15 @@ export default function Auth() {
         <p className="small" style={{ marginBottom: 0, color: '#CFC4A6' }}>
           Already use Energy Lab or Your Next Move? Sign in with the same email and password.
         </p>
+        {/* The app can't create accounts or take entries, so a new runner's first step is the
+            website. Up here, not in small print under the form (15 Dec 2026): people who found
+            the app before entering had no obvious way on. EnterLink opens /app/enter. */}
+        {NATIVE && (
+          <div data-new-runner style={{ marginTop: 14, paddingTop: 14, borderTop: '1px solid rgba(255,255,255,.15)' }}>
+            <p className="small" style={{ margin: '0 0 10px', fontWeight: 700 }}>New here? Entries are taken on our website.</p>
+            <EnterLink>Enter the challenge</EnterLink>
+          </div>
+        )}
       </div>
       <div className="card" data-auth-mode={mode}>
         {!NATIVE && (mode === 'signup' || mode === 'signin') && (
@@ -134,7 +144,7 @@ export default function Auth() {
           )}
           {error && <div className="error" role="alert">{error}</div>}
           {noAccount && (NATIVE
-            ? <p className="center small" data-no-account style={{ marginTop: 8 }}><a href={webAppUrl('/')} target="_blank" rel="noopener noreferrer">Enter at {WEB_HOST}</a></p>
+            ? <p className="center small" data-no-account style={{ marginTop: 8 }}><a href={webAppUrl('/enter')} target="_blank" rel="noopener noreferrer">Enter at {WEB_HOST}</a></p>
             : <p className="center small" data-no-account style={{ marginTop: 8 }}><a href="#" onClick={(e) => { e.preventDefault(); go('signup') }}>Create an account</a></p>)}
           {notice && <div className="notice">{notice}</div>}
           <button className="btn block" style={{ marginTop: 16 }} disabled={busy}>{label}</button>
@@ -151,11 +161,7 @@ export default function Auth() {
             : <a href="#" onClick={(e) => { e.preventDefault(); go('signin') }}>Back to sign in</a>}
         </p>
       </div>
-      {NATIVE ? (
-        <p className="center small muted" data-enter-on-web>
-          No passport yet? Enter at <a href={webAppUrl('/')} target="_blank" rel="noopener noreferrer">{WEB_HOST}</a>
-        </p>
-      ) : (
+      {!NATIVE && (
         <p className="center small muted">
           <a href="/">About the challenge</a> · Presented by Energy Lab Athletic Company
         </p>

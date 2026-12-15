@@ -402,7 +402,12 @@ test('native: every link out of the app opens outside it (target=_blank, absolut
   const out = await openNoSignal(ctx, `${native.url}/`)
   await waitFor(out.page, out.errors, '[data-auth-mode]')
   const authLinks = await check(out.page, 'sign-in')
-  assert.ok(authLinks.includes('https://runthebelovedcountry.co.za/app/'), 'Enter at … the website')
+  assert.ok(authLinks.includes('https://runthebelovedcountry.co.za/app/enter'), 'Enter the challenge on the website')
+  // The enter button sits in the intro card, above the sign-in form, not in small print below it.
+  const enter = out.page.locator('.card.dark [data-new-runner] a[data-enter-on-web]')
+  assert.equal(await enter.count(), 1, 'one enter button, in the intro card')
+  assert.equal(await enter.getAttribute('href'), 'https://runthebelovedcountry.co.za/app/enter')
+  assert.equal((await enter.textContent()).trim(), 'Enter the challenge on the website')
   await out.page.close()
   // No passport yet: "Enter the challenge on the website".
   const np = await openSignedIn(ctx, `${native.url}/`, { passport: null })
